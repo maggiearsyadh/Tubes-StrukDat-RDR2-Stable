@@ -65,6 +65,59 @@ addressStable findStable(ListStable L, int idStable) {
     return NULL;
 }
 
+addressKuda findKudaGlobal(ListStable L, int idKuda, addressStable &parentStable) {
+    parentStable = NULL;
+    addressStable P = L.first;
+    while (P != NULL) {
+        addressKuda K = P->firstKuda;
+        while (K != NULL) {
+            if (K->info.idKuda == idKuda) {
+                parentStable = P;
+                return K;
+            }
+            K = K->nextKuda;
+        }
+        P = P->nextStable;
+    }
+    return NULL;
+}
+
+void deleteKuda(addressStable S, int idKuda) {
+    if (S == NULL || S->firstKuda == NULL) {
+        cout << "[!] Kandang kosong atau Stable tidak ditemukan." << endl;
+        return;
+    }
+
+    addressKuda prev = NULL;
+    addressKuda curr = S->firstKuda;
+
+    while (curr != NULL && curr->info.idKuda != idKuda) {
+        prev = curr;
+        curr = curr->nextKuda;
+    }
+
+    if (curr == NULL) {
+        cout << "[!] Kuda dengan ID " << idKuda << " tidak ditemukan di " << S->info.namaStable << "." << endl;
+        return;
+    }
+
+    if (curr->info.isActive) {
+        cout << "[!] Kuda '" << curr->info.namaKuda
+             << "' sedang menjadi Active Horse, tidak bisa dijual." << endl;
+        return;
+    }
+
+    if (prev == NULL) {
+        S->firstKuda = curr->nextKuda;
+    } else {
+        prev->nextKuda = curr->nextKuda;
+    }
+
+    cout << "[+] Kuda '" << curr->info.namaKuda << "' berhasil dijual/dihapus dari " << S->info.namaStable << "." << endl;
+    delete curr;
+    S->info.jumlahKuda--;
+}
+
 void showAllStableAndHorses(ListStable L) {
     cout << "\n" << endl;
     cout << " RED DEAD REDEMPTION 2 - STABLE MANAGEMENT " << endl;

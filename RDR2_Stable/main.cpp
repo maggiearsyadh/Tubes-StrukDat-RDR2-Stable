@@ -1,40 +1,106 @@
 #include "stable.h"
 
-int main()
-{
+int main() {
     ListStable L;
     createListStable(L);
     initDummyData(L);
 
     int pilihan;
-    do
-    {
+    do {
         cout << "\n RDR2 HORSE & STABLE MANAGEMENT " << endl;
         cout << "1. Lihat Semua Stable & Kuda" << endl;
+        cout << "2. Beli / Tambah Kuda Baru ke Stable" << endl;
+        cout << "3. Cari Kuda (berdasarkan ID)" << endl;
+        cout << "4. Jual / Hapus Kuda dari Stable" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
-
-        if (cin.fail())
-        {
+                if (cin.fail()) {
             cin.clear();
             cin.ignore(1000, '\n');
             pilihan = -1;
         }
 
-        switch (pilihan)
-        {
-        case 1:
+        if (pilihan == 1) {
             showAllStableAndHorses(L);
-            break;
-        case 0:
-            cout << "Keluar dari sistem Stable..." << endl;
-            break;
-        default:
-            cout << "Pilihan tidak valid!" << endl;
         }
-    }
-    while (pilihan != 0);
+        else if (pilihan == 2) {
+            int idStable;
+            cout << "\nMasukkan ID Stable tujuan (101=Valentine, 102=Saint Denis, 103=Strawberry): ";
+            cin >> idStable;
+
+            addressStable S = findStable(L, idStable);
+            if (S == NULL) {
+                cout << "[!] Stable tidak ditemukan!" << endl;
+            } else if (S->info.jumlahKuda >= S->info.kapasitasMax) {
+                cout << "[!] Kapasitas " << S->info.namaStable << " sudah penuh ("
+                     << S->info.jumlahKuda << "/" << S->info.kapasitasMax << ")!" << endl;
+            } else {
+                InfoKuda kBaru;
+                addressStable cekParent;
+                cout << "ID Kuda Baru (angka unik): ";
+                cin >> kBaru.idKuda;
+
+                if (findKudaGlobal(L, kBaru.idKuda, cekParent) != NULL) {
+                    cout << "[!] ID Kuda sudah dipakai, gunakan ID lain!" << endl;
+                } else {
+                    cin.ignore();
+                    cout << "Nama Kuda: ";
+                    getline(cin, kBaru.namaKuda);
+                    cout << "Ras (Breed): ";
+                    getline(cin, kBaru.breed);
+                    cout << "Warna Bulu (Coat): ";
+                    getline(cin, kBaru.coat);
+
+                    kBaru.health = 75;
+                    kBaru.stamina = 75;
+                    kBaru.bondingLevel = 1;
+                    kBaru.isActive = false;
+
+                    insertLastKuda(S, alokasiKuda(kBaru));
+                    cout << "[+] Kuda '" << kBaru.namaKuda << "' berhasil ditambahkan ke " << S->info.namaStable << "!" << endl;
+                }
+            }
+        }
+        else if (pilihan == 3) {
+            int idCari;
+            cout << "\nMasukkan ID Kuda yang dicari: ";
+            cin >> idCari;
+
+            addressStable lokasiStable = NULL;
+            addressKuda hasil = findKudaGlobal(L, idCari, lokasiStable);
+            if (hasil == NULL) {
+                cout << "[!] Kuda dengan ID " << idCari << " tidak ditemukan di semua Stable." << endl;
+            } else {
+                cout << "\n--- Kuda Ditemukan ---" << endl;
+                cout << "Nama    : " << hasil->info.namaKuda << (hasil->info.isActive ? " [ACTIVE HORSE]" : "") << endl;
+                cout << "Breed   : " << hasil->info.breed << " (" << hasil->info.coat << ")" << endl;
+                cout << "Stats   : HP " << hasil->info.health << " | Stamina " << hasil->info.stamina << " | Bonding Lvl " << hasil->info.bondingLevel << endl;
+                cout << "Lokasi  : " << lokasiStable->info.namaStable << " (" << lokasiStable->info.lokasi << ")" << endl;
+            }
+        }
+        else if (pilihan == 4) {
+            int idHapus;
+            cout << "\nMasukkan ID Kuda yang ingin dijual/dihapus: ";
+            cin >> idHapus;
+
+            addressStable lokasiStable = NULL;
+            addressKuda target = findKudaGlobal(L, idHapus, lokasiStable);
+            if (target == NULL) {
+                cout << "[!] Kuda tidak ditemukan!" << endl;
+            } else if (target->info.isActive) {
+                cout << "[!] Tidak bisa menjual kuda yang sedang menjadi ACTIVE HORSE! " << endl;
+            } else {
+                deleteKuda(lokasiStable, idHapus);
+            }
+        }
+        else if (pilihan == 0) {
+            cout << "Keluar dari sistem Stable..." << endl;
+        }
+        else {
+            cout << "Pilihan tidak ada" << endl;
+        }
+    } while (pilihan != 0);
 
     return 0;
 }
