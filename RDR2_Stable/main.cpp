@@ -7,15 +7,19 @@ int main() {
 
     int pilihan;
     do {
-        cout << "\n RDR2 HORSE & STABLE MANAGEMENT " << endl;
+        cout << "\n=== RDR2 HORSE & STABLE MANAGEMENT ===" << endl;
         cout << "1. Lihat Semua Stable & Kuda" << endl;
         cout << "2. Beli / Tambah Kuda Baru ke Stable" << endl;
         cout << "3. Cari Kuda (berdasarkan ID)" << endl;
         cout << "4. Jual / Hapus Kuda dari Stable" << endl;
+        cout << "5. Set Kuda Utama (Active Horse)" << endl;
+        cout << "6. Pindahkan Kuda Antar-Stable (Transfer Horse)" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilihan: ";
         cin >> pilihan;
-                if (cin.fail()) {
+
+        // validasi input non-angka agar tidak terjadi infinite loop
+        if (cin.fail()) {
             cin.clear();
             cin.ignore(1000, '\n');
             pilihan = -1;
@@ -31,10 +35,10 @@ int main() {
 
             addressStable S = findStable(L, idStable);
             if (S == NULL) {
-                cout << "[!] Stable tidak ditemukan!" << endl;
+                cout << "[!] Stable tidak ditemukan" << endl;
             } else if (S->info.jumlahKuda >= S->info.kapasitasMax) {
                 cout << "[!] Kapasitas " << S->info.namaStable << " sudah penuh ("
-                     << S->info.jumlahKuda << "/" << S->info.kapasitasMax << ")!" << endl;
+                     << S->info.jumlahKuda << "/" << S->info.kapasitasMax << ")" << endl;
             } else {
                 InfoKuda kBaru;
                 addressStable cekParent;
@@ -42,7 +46,7 @@ int main() {
                 cin >> kBaru.idKuda;
 
                 if (findKudaGlobal(L, kBaru.idKuda, cekParent) != NULL) {
-                    cout << "[!] ID Kuda sudah dipakai, gunakan ID lain!" << endl;
+                    cout << "[!] ID Kuda sudah dipakai, gunakan ID lain" << endl;
                 } else {
                     cin.ignore();
                     cout << "Nama Kuda: ";
@@ -58,7 +62,7 @@ int main() {
                     kBaru.isActive = false;
 
                     insertLastKuda(S, alokasiKuda(kBaru));
-                    cout << "[+] Kuda '" << kBaru.namaKuda << "' berhasil ditambahkan ke " << S->info.namaStable << "!" << endl;
+                    cout << "[+] Kuda '" << kBaru.namaKuda << "' berhasil ditambahkan ke " << S->info.namaStable << "" << endl;
                 }
             }
         }
@@ -70,9 +74,9 @@ int main() {
             addressStable lokasiStable = NULL;
             addressKuda hasil = findKudaGlobal(L, idCari, lokasiStable);
             if (hasil == NULL) {
-                cout << "[!] Kuda dengan ID " << idCari << " tidak ditemukan di semua Stable." << endl;
+                cout << "[!] Kuda dengan ID " << idCari << " tidak ditemukan di semua Stable" << endl;
             } else {
-                cout << "\n--- Kuda Ditemukan ---" << endl;
+                cout << "\n--- Kuda Ditemukan " << endl;
                 cout << "Nama    : " << hasil->info.namaKuda << (hasil->info.isActive ? " [ACTIVE HORSE]" : "") << endl;
                 cout << "Breed   : " << hasil->info.breed << " (" << hasil->info.coat << ")" << endl;
                 cout << "Stats   : HP " << hasil->info.health << " | Stamina " << hasil->info.stamina << " | Bonding Lvl " << hasil->info.bondingLevel << endl;
@@ -87,12 +91,28 @@ int main() {
             addressStable lokasiStable = NULL;
             addressKuda target = findKudaGlobal(L, idHapus, lokasiStable);
             if (target == NULL) {
-                cout << "[!] Kuda tidak ditemukan!" << endl;
+                cout << "[!] Kuda tidak ditemukan" << endl;
             } else if (target->info.isActive) {
-                cout << "[!] Tidak bisa menjual kuda yang sedang menjadi ACTIVE HORSE! " << endl;
+                cout << "[!] Tidak bisa menjual kuda yang sedang menjadi ACTIVE HORSE" << endl;
             } else {
                 deleteKuda(lokasiStable, idHapus);
             }
+        }
+        else if (pilihan == 5) {
+            int idAktif;
+            cout << "\nMasukkan ID Kuda yang akan dijadikan Active Horse: ";
+            cin >> idAktif;
+
+            setActiveHorse(L, idAktif);
+        }
+        else if (pilihan == 6) {
+            int idKuda, idTujuan;
+            cout << "\nMasukkan ID Kuda yang akan dipindahkan: ";
+            cin >> idKuda;
+            cout << "Masukkan ID Stable tujuan (101=Valentine, 102=Saint Denis, 103=Strawberry): ";
+            cin >> idTujuan;
+
+            transferHorse(L, idKuda, idTujuan);
         }
         else if (pilihan == 0) {
             cout << "Keluar dari sistem Stable..." << endl;

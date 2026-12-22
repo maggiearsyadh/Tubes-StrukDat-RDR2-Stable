@@ -171,4 +171,88 @@ void initDummyData(ListStable &L) {
 
     insertLastKuda(s2, alokasiKuda({3, "Shadowfax", "Arabian", "White", 95, 100, 4, false}));
     insertLastKuda(s2, alokasiKuda({4, "Cerberus", "Turkoman", "Dark Bay", 90, 90, 2, false}));
+
+    insertLastKuda(s3, alokasiKuda({5, "Wuinda", "Mustang", "Tiger Striped Bay", 75, 75, 1, false}));
+}
+
+// subprogram mekanik RDR2
+
+void setActiveHorse(ListStable &L, int idKuda) {
+    addressStable parentTarget = NULL;
+    addressKuda targetKuda = findKudaGlobal(L, idKuda, parentTarget);
+
+    if (targetKuda == NULL) {
+        cout << "[!] Kuda dengan ID " << idKuda << " tidak ditemukan" << endl;
+        return;
+    }
+
+    if (targetKuda->info.isActive) {
+        cout << "[!] Kuda '" << targetKuda->info.namaKuda << "' sudah menjadi ACTIVE HORSE" << endl;
+        return;
+    }
+
+    // nonaktifkan status isActive pada seluruh kuda di semua Stable
+    addressStable P = L.first;
+    while (P != NULL) {
+        addressKuda K = P->firstKuda;
+        while (K != NULL) {
+            K->info.isActive = false;
+            K = K->nextKuda;
+        }
+        P = P->nextStable;
+    }
+
+    // set kuda terpilih sebagai Active Horse
+    targetKuda->info.isActive = true;
+    cout << "[+] Kuda '" << targetKuda->info.namaKuda << "' di " << parentTarget->info.namaStable
+         << " sekarang menjadi ACTIVE HORSE" << endl;
+}
+
+void transferHorse(ListStable &L, int idKuda, int idStableTujuan) {
+    addressStable stableAsal = NULL;
+    addressKuda kudaTarget = findKudaGlobal(L, idKuda, stableAsal);
+
+    if (kudaTarget == NULL) {
+        cout << "[!] Kuda dengan ID " << idKuda << " tidak ditemukan!" << endl;
+        return;
+    }
+
+    addressStable stableTujuan = findStable(L, idStableTujuan);
+    if (stableTujuan == NULL) {
+        cout << "[!] Stable tujuan dengan ID " << idStableTujuan << " tidak ditemukan!" << endl;
+        return;
+    }
+
+    if (stableAsal == stableTujuan) {
+        cout << "[!] Kuda '" << kudaTarget->info.namaKuda << "' sudah berada di " << stableTujuan->info.namaStable << "." << endl;
+        return;
+    }
+
+    if (stableTujuan->info.jumlahKuda >= stableTujuan->info.kapasitasMax) {
+        cout << "[!] Gagal transfer: Kapasitas " << stableTujuan->info.namaStable << " sudah penuh ("
+             << stableTujuan->info.jumlahKuda << "/" << stableTujuan->info.kapasitasMax << ")!" << endl;
+        return;
+    }
+
+    // 1. Lepas pointer node kuda dari child list Stable asal (tanpa men-delete node)
+    addressKuda prev = NULL;
+    addressKuda curr = stableAsal->firstKuda;
+    while (curr != NULL && curr != kudaTarget) {
+        prev = curr;
+        curr = curr->nextKuda;
+    }
+
+    if (prev == NULL) {
+        stableAsal->firstKuda = curr->nextKuda;
+    } else {
+        prev->nextKuda = curr->nextKuda;
+    }
+    curr->nextKuda = NULL;
+    stableAsal->info.jumlahKuda--;
+
+    // 2. Sambungkan node kuda tersebut ke akhir child list Stable tujuan
+    insertLastKuda(stableTujuan, curr);
+
+    cout << "[+] Kuda '" << curr->info.namaKuda << "' berhasil dipindahkan dari "
+         << stableAsal->info.namaStable << " ke " << stableTujuan->info.namaStable << "" << endl;
 }
