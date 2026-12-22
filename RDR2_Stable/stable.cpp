@@ -256,3 +256,111 @@ void transferHorse(ListStable &L, int idKuda, int idStableTujuan) {
     cout << "[+] Kuda '" << curr->info.namaKuda << "' berhasil dipindahkan dari "
          << stableAsal->info.namaStable << " ke " << stableTujuan->info.namaStable << "" << endl;
 }
+
+// primitif QUEUE
+
+void createQueue(CareQueue &Q) {
+    Q.head = NULL;
+    Q.tail = NULL;
+}
+
+bool isQueueEmpty(CareQueue Q) {
+    return (Q.head == NULL);
+}
+
+addressQueue alokasiQueue(InfoCare data) {
+    addressQueue P = new ElmQueue;
+    P->info = data;
+    P->next = NULL;
+    return P;
+}
+
+void enqueueCare(CareQueue &Q, addressQueue P) {
+    if (isQueueEmpty(Q)) {
+        Q.head = P;
+        Q.tail = P;
+    } else {
+        Q.tail->next = P;
+        Q.tail = P;
+    }
+}
+
+addressQueue dequeueCare(CareQueue &Q) {
+    if (isQueueEmpty(Q)) {
+        return NULL;
+    }
+    addressQueue P = Q.head;
+    if (Q.head == Q.tail) {
+        Q.head = NULL;
+        Q.tail = NULL;
+    } else {
+        Q.head = Q.head->next;
+    }
+    P->next = NULL;
+    return P;
+}
+
+void showCareQueue(CareQueue Q) {
+    cout << "\n Antrian perawatan kuda (STABLE CARE QUEUE) " << endl;
+    if (isQueueEmpty(Q)) {
+        cout << "(Tidak ada kuda dalam antrean perawatan)" << endl;
+        return;
+    }
+    addressQueue P = Q.head;
+    int urutan = 1;
+    while (P != NULL) {
+        cout << urutan << ". [ID Kuda: " << P->info.idKuda << "] " << P->info.namaKuda
+             << " | Layanan: " << P->info.jenisPerawatan << endl;
+        P = P->next;
+        urutan++;
+    }
+}
+
+//  subprogram proses perawatan (QUEUE + MLL)
+
+void processCareQueue(ListStable &L, CareQueue &Q) {
+    if (isQueueEmpty(Q)) {
+        cout << "[!] Antrian perawatan kosong, tidak ada kuda yang perlu diproses" << endl;
+        return;
+    }
+
+    addressQueue frontCare = dequeueCare(Q);
+    addressStable parentStable = NULL;
+    addressKuda kuda = findKudaGlobal(L, frontCare->info.idKuda, parentStable);
+
+    if (kuda == NULL) {
+        cout << "[!] Kuda '" << frontCare->info.namaKuda << "' (ID: " << frontCare->info.idKuda
+             << ") sudah tidak ditemukan di Stable (mungkin telah dijual), Antrian dilewati" << endl;
+        delete frontCare;
+        return;
+    }
+
+    // Update statistik kuda di dalam Multi Linked List sesuai paket perawatan
+    int bonusHP = 0, bonusStamina = 0, bonusBonding = 0;
+    if (frontCare->info.jenisPerawatan == "Grooming & Feeding") {
+        bonusHP = 10;
+        bonusStamina = 10;
+        bonusBonding = 0;
+    } else {
+        // Horse Care Package
+        bonusHP = 20;
+        bonusStamina = 20;
+        bonusBonding = 1;
+    }
+
+    kuda->info.health += bonusHP;
+    if (kuda->info.health > 100) kuda->info.health = 100;
+
+    kuda->info.stamina += bonusStamina;
+    if (kuda->info.stamina > 100) kuda->info.stamina = 100;
+
+    kuda->info.bondingLevel += bonusBonding;
+    if (kuda->info.bondingLevel > 4) kuda->info.bondingLevel = 4;
+
+    cout << "\n[+] Perawatan Selesai untuk '" << kuda->info.namaKuda << "' (" << frontCare->info.jenisPerawatan << ")!" << endl;
+    cout << "    Lokasi Stable : " << parentStable->info.namaStable << endl;
+    cout << "    Stats Terbaru : HP " << kuda->info.health << " | Stamina " << kuda->info.stamina
+         << " | Bonding Lvl " << kuda->info.bondingLevel << endl;
+
+    delete frontCare;
+}
